@@ -1,37 +1,30 @@
-import { SpatialInputProvider } from './spatial'
-import { SiteHeader } from './components/SiteHeader'
-import { OpticalIntroCurtain } from './components/OpticalIntroCurtain'
-import { DialogueInterlude } from './components/DialogueInterlude'
+import { useState } from 'react'
+import { MotionConfig } from 'motion/react'
 import { SoundProvider } from './sound'
-import { OpticalCausticsCanvas } from './components/OpticalCausticsCanvas'
-import { HeroParallaxStage } from './components/HeroParallaxStage'
-import { CareerTimeline } from './components/CareerTimeline'
-import { WorksExhibition } from './components/WorksExhibition'
-import { IndependentLab } from './components/IndependentLab'
-import { CapabilityMatrix } from './components/CapabilityMatrix'
-import { ui } from './data/site'
-import { TitaniumCardFooter } from './components/TitaniumCardFooter'
+import { type TapeSide } from './data/site'
+import { SiteHeader } from './components/SiteHeader'
+import { HeroWalkmanStage } from './components/HeroWalkmanStage'
+import { EditorialEssay } from './components/EditorialEssay'
+import { ChronologicalJourney } from './components/ChronologicalJourney'
+import { CollectorCaseSideB } from './components/CollectorCaseSideB'
+import { AluminumCardFooter } from './components/AluminumCardFooter'
 
 export function App() {
+  const [side, setSide] = useState<TapeSide>('a')
+
   return (
-    <SoundProvider>
-      <SpatialInputProvider>
-        <a className="skip-link" href="#main">{ui.skipLink}</a>
-        <OpticalCausticsCanvas />
-        <SiteHeader />
-        <OpticalIntroCurtain />
-        <div className="site-content">
-          <main id="main" tabIndex={-1}>
-            <HeroParallaxStage />
-            <CareerTimeline />
-            <WorksExhibition />
-            <CapabilityMatrix />
-            <DialogueInterlude />
-            <IndependentLab />
-          </main>
-          <TitaniumCardFooter />
-        </div>
-      </SpatialInputProvider>
-    </SoundProvider>
+    <MotionConfig reducedMotion="user">
+      <SoundProvider>
+        <a className="skip-link" href="#main">跳到正文</a>
+        <SiteHeader side={side} />
+        <main id="main" tabIndex={-1}>
+          <HeroWalkmanStage side={side} onSideChange={setSide} />
+          <EditorialEssay />
+          <ChronologicalJourney />
+          <CollectorCaseSideB />
+        </main>
+        <AluminumCardFooter />
+      </SoundProvider>
+    </MotionConfig>
   )
 }

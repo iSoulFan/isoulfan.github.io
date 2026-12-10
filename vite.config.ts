@@ -1,13 +1,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
-import editorial from './src/data/editorial.json'
-
-const metadata = {
-  ...editorial.metadata,
-  domain: editorial.identity.domain,
-  imageUrl: new URL('assets/og-cover.jpg', editorial.metadata.siteUrl).href,
-}
+import { metadata } from './src/data/site'
 
 const escapeHtml = (value: string) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
   .replaceAll('<', '&lt;').replaceAll('>', '&gt;')

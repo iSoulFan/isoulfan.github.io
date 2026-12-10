@@ -1,76 +1,56 @@
-import { ArrowUpRight, List, SpeakerHigh, SpeakerSlash, X } from '@phosphor-icons/react'
-import { motion, useScroll, useSpring } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { identity, navigation, ui } from '../data/site'
+import { List, SpeakerHigh, SpeakerSlash, X } from '@phosphor-icons/react'
+import { motion, useScroll } from 'motion/react'
+import { identity, navigation, type TapeSide } from '../data/site'
 import { useSound } from '../sound'
-import { useSpatialInput } from '../spatial'
 
-export function SiteHeader() {
-  const { reduced } = useSpatialInput()
-  const { scrollYProgress } = useScroll()
-  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 32 })
+export function SiteHeader({ side }: { side: TapeSide }) {
+  const [open, setOpen] = useState(false)
+  const menu = useRef<HTMLButtonElement>(null)
   const { soundEnabled, toggleSound } = useSound()
-  const Speaker = soundEnabled ? SpeakerHigh : SpeakerSlash
-  const [expanded, setExpanded] = useState(false)
-  const header = useRef<HTMLElement>(null)
-  const toggle = useRef<HTMLButtonElement>(null)
+  const { scrollYProgress } = useScroll()
 
   useEffect(() => {
-    if (!expanded) return
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      setExpanded(false)
-      toggle.current?.focus()
-    }
-    const closeOutside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !header.current?.contains(event.target)) setExpanded(false)
-    }
+    if (!open) return
     const desktop = window.matchMedia('(min-width: 640px)')
-    const closeOnDesktop = () => {
-      if (desktop.matches) setExpanded(false)
-    }
-    document.addEventListener('keydown', closeOnEscape)
-    document.addEventListener('pointerdown', closeOutside)
-    desktop.addEventListener('change', closeOnDesktop)
-    return () => {
-      document.removeEventListener('keydown', closeOnEscape)
-      document.removeEventListener('pointerdown', closeOutside)
-      desktop.removeEventListener('change', closeOnDesktop)
-    }
-  }, [expanded])
+    const closeAtDesktop = (event: MediaQueryListEvent) => { if (event.matches) setOpen(false) }
+    desktop.addEventListener('change', closeAtDesktop)
+    return () => desktop.removeEventListener('change', closeAtDesktop)
+  }, [open])
 
   return (
-    <header ref={header} className="site-header">
-      <div className="site-shell header-inner h-16">
-        <a href="#top" className="wordmark" onClick={() => setExpanded(false)}>
-          <span className="prism-mark" aria-hidden="true" />
-          <span lang="en">{identity.name}</span>
+    <header className="site-header" onKeyDown={(event) => {
+      if (event.key === 'Escape' && open) {
+        setOpen(false)
+        menu.current?.focus()
+      }
+    }}>
+      <div className="wrap header-inner">
+        <a className="brand" href="#top" onClick={() => setOpen(false)}>
+          <span className="woven emblem" aria-hidden="true" />
+          <strong>{identity.name}</strong>
+          <small className="mono">EDITION 1991</small>
         </a>
-        <button
-          className="menu-toggle rounded-full sm:hidden"
-          type="button"
-          ref={toggle}
-          aria-controls="site-nav"
-          aria-expanded={expanded}
-          aria-label={expanded ? ui.menuClose : ui.menuOpen}
-          onClick={() => setExpanded((open) => !open)}
-        >
-          {expanded ? <X size={23} aria-hidden="true" /> : <List size={23} aria-hidden="true" />}
-        </button>
-        <nav className="site-nav" id="site-nav" data-open={expanded} aria-label={ui.navigation}>
+        <nav id="site-navigation" aria-label="主导航" className={open ? 'header-nav is-open' : 'header-nav'}>
           {navigation.map(({ href, label }) => (
-            <a href={href} key={href} onClick={() => setExpanded(false)}>
+            <a key={href} href={href} onClick={() => setOpen(false)}
+              data-tape-selected={(side === 'a' && href === '#journey') || (side === 'b' && href === '#side-b')}>
               {label}
-              <ArrowUpRight className="nav-arrow" size={17} aria-hidden="true" />
             </a>
           ))}
         </nav>
-        <button className="sound-toggle rounded-full" type="button" aria-pressed={soundEnabled} onClick={toggleSound}>
-          <Speaker size={18} aria-hidden="true" />
-          <span>{ui.sound}</span>
-        </button>
+        <div className="header-controls">
+          <button className="sound-switch" type="button" aria-pressed={soundEnabled} onClick={toggleSound}>
+            {soundEnabled ? <SpeakerHigh weight="fill" /> : <SpeakerSlash />}
+            音效
+          </button>
+          <button className="menu-switch" type="button" ref={menu} aria-label={open ? '关闭导航' : '打开导航'}
+            aria-expanded={open} aria-controls="site-navigation" onClick={() => setOpen(!open)}>
+            {open ? <X /> : <List />}
+          </button>
+        </div>
       </div>
-      {!reduced && <motion.span className="header-waveguide" aria-hidden="true" style={{ scaleX }} />}
+      <motion.div className="scroll-rule" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
     </header>
   )
 }

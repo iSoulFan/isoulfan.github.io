@@ -1,8 +1,9 @@
-# iSoul Fan · 范林佳 (`isoulfan.com`)
+# iSoul Fan · 范林佳
 
-Personal showcase & hardware product monograph of **范林佳 (iSoul Fan)**.
+A hardware field monograph and interactive collection of personal objects at `isoulfan.com`.
 
-- Built with React 19, TypeScript, Tailwind CSS v4, Motion, and GSAP ScrollTrigger.
-- Self-hosted typography, custom visual studies & optical renders in optimized WebP, and spatial parallax motion with full `prefers-reduced-motion` support.
+Built with React, TypeScript, Vite, Tailwind CSS, Motion, Canvas 2D, and Web Audio. The editorial copy lives in `src/data/editorial.json`.
+
+Run `npm run build` to type-check and generate the production site.
 
 © 2026 iSoul Fan (范林佳). All rights reserved.

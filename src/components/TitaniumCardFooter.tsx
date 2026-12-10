@@ -2,7 +2,7 @@ import { ArrowUpRight, Check, CopySimple, GithubLogo, ArrowsClockwise } from '@p
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
-import { card, identity } from '../data/site'
+import { card, identity, ui } from '../data/site'
 import { useSound } from '../sound'
 import { useSpatialInput } from '../spatial'
 
@@ -32,7 +32,7 @@ function TitaniumCard() {
   const { playCardFlip } = useSound()
   const [flipped, setFlipped] = useState(false)
   const id = useId()
-  const flipLabel = flipped ? '回到正面' : '翻转背面'
+  const flipLabel = flipped ? ui.cardFront : ui.cardBack
   const localX = useMotionValue(0)
   const localY = useMotionValue(0)
   const localWeight = useMotionValue(0)
@@ -158,7 +158,7 @@ export function TitaniumCardFooter() {
                 onClick={copyEmail}
               >
                 {status === 'copied' ? <Check size={19} weight="bold" aria-hidden="true" /> : <CopySimple size={19} weight="bold" aria-hidden="true" />}
-                {status === 'copied' ? '已复制' : '复制邮箱'}
+                {status === 'copied' ? ui.emailCopied : ui.copyEmail}
               </button>
               <a
                 className="button button-outline rounded-full whitespace-nowrap"
@@ -167,17 +167,17 @@ export function TitaniumCardFooter() {
                 rel="noopener noreferrer"
                 lang="en"
               >
-                <GithubLogo size={19} aria-hidden="true" />GitHub<ArrowUpRight size={15} aria-hidden="true" />
+                <GithubLogo size={19} aria-hidden="true" />{ui.github}<ArrowUpRight size={15} aria-hidden="true" />
               </a>
             </div>
             <div className="copy-message" role="status">
-              {status === 'copied' && <span className="copy-toast">邮箱已复制到剪贴板</span>}
-              {status === 'failed' && <span className="copy-toast">邮箱已选中，请手动复制</span>}
+              {status === 'copied' && <span className="copy-toast">{ui.copySuccess}</span>}
+              {status === 'failed' && <span className="copy-toast">{ui.copyFailure}</span>}
             </div>
           </div>
           <TitaniumCard />
         </div>
-        <div className="copyright" lang="en">© 2026 {identity.name} · {identity.domain}</div>
+        <div className="copyright" lang="en">{identity.copyright}</div>
       </div>
     </footer>
   )

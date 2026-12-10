@@ -1,16 +1,9 @@
 import { ArrowUpRight, List, SpeakerHigh, SpeakerSlash, X } from '@phosphor-icons/react'
 import { motion, useScroll, useSpring } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { identity } from '../data/site'
+import { identity, navigation, ui } from '../data/site'
 import { useSound } from '../sound'
 import { useSpatialInput } from '../spatial'
-
-const links = [
-  { href: '#origin', label: '脉络' },
-  { href: '#works', label: '作品' },
-  { href: '#lab', label: '实验' },
-  { href: '#contact', label: '联系' },
-]
 
 export function SiteHeader() {
   const { reduced } = useSpatialInput()
@@ -59,13 +52,13 @@ export function SiteHeader() {
           ref={toggle}
           aria-controls="site-nav"
           aria-expanded={expanded}
-          aria-label={expanded ? '关闭菜单' : '打开菜单'}
+          aria-label={expanded ? ui.menuClose : ui.menuOpen}
           onClick={() => setExpanded((open) => !open)}
         >
           {expanded ? <X size={23} aria-hidden="true" /> : <List size={23} aria-hidden="true" />}
         </button>
-        <nav className="site-nav" id="site-nav" data-open={expanded} aria-label="主导航">
-          {links.map(({ href, label }) => (
+        <nav className="site-nav" id="site-nav" data-open={expanded} aria-label={ui.navigation}>
+          {navigation.map(({ href, label }) => (
             <a href={href} key={href} onClick={() => setExpanded(false)}>
               {label}
               <ArrowUpRight className="nav-arrow" size={17} aria-hidden="true" />
@@ -74,7 +67,7 @@ export function SiteHeader() {
         </nav>
         <button className="sound-toggle rounded-full" type="button" aria-pressed={soundEnabled} onClick={toggleSound}>
           <Speaker size={18} aria-hidden="true" />
-          <span>音效</span>
+          <span>{ui.sound}</span>
         </button>
       </div>
       {!reduced && <motion.span className="header-waveguide" aria-hidden="true" style={{ scaleX }} />}

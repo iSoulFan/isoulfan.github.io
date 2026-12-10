@@ -1,209 +1,132 @@
-import { Crosshair } from '@phosphor-icons/react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { Crosshair, Pulse } from '@phosphor-icons/react'
 import { motion, useScroll, useTransform } from 'motion/react'
-import { useId, useLayoutEffect, useRef, useState } from 'react'
-import type { CSSProperties, KeyboardEvent, ReactNode, RefObject } from 'react'
-import { type BlueprintPoint, type Work, workImages, works } from '../data/site'
+import { useId, useRef, useState } from 'react'
+import type { CSSProperties, KeyboardEvent } from 'react'
+import { type BlueprintPoint, type Work, ui, workImages, works } from '../data/site'
 import { useSound } from '../sound'
-import { useMediaQuery } from '../spatial'
+import { useMediaQuery, useSpatialInput, useSurfacePointer } from '../spatial'
 import { ExhibitImage } from './ExhibitImage'
 
-gsap.registerPlugin(ScrollTrigger)
-
-const pinQuery = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'
-const mobileMotionQuery = '(max-width: 1023px) and (prefers-reduced-motion: no-preference)'
-const chapterBeat = 1
-const openingHold = 0.23
-const transitionDuration = 0.44
-const chapterTime = (index: number) => openingHold + index * chapterBeat
+const chapterSpring = { type: 'spring', stiffness: 310, damping: 32 } as const
 
 function BlueprintOverlay({ points, enabled }: { points: BlueprintPoint[]; enabled: boolean }) {
-  const [upper, middle, lower] = [...points].sort((a, b) => a.y - b.y)
-  const [left, right] = [upper, middle].sort((a, b) => a.x - b.x)
-
   return (
-    <ol className="blueprint-overlay" aria-hidden={!enabled}>
-      <li className="blueprint-scanline" aria-hidden="true" />
-      {[left, right, lower].map(({ x, y, label, value }, index) => {
-        const targetX = index === 0 ? 24 : 76
-        const targetY = index === 2 ? 64 : 36
-        const style = {
-          '--point-x': `${x}%`,
-          '--point-y': `${y}%`,
-          '--rail-x': `${Math.min(x, targetX)}%`,
-          '--rail-width': `${Math.abs(x - targetX)}%`,
-          '--tag-x': `${targetX}%`,
-          '--rail-y': `${targetY}%`,
-          '--stem-y': `${Math.min(y, targetY)}%`,
-          '--stem-height': `${Math.abs(y - targetY)}%`,
-        } as CSSProperties
-        return (
-          <li className={`blueprint-marker marker-${index}`} style={style} key={label}>
-            <span className="blueprint-stem" aria-hidden="true" />
-            <span className="blueprint-rail" aria-hidden="true" />
-            <span className="blueprint-point" aria-hidden="true" />
-            <span className="blueprint-tag"><strong>{label}</strong><span>{value}</span></span>
-          </li>
-        )
-      })}
-    </ol>
+    <div className="blueprint-overlay" aria-hidden="true">
+      {enabled && <span className="blueprint-scanline" />}
+      {points.map(({ x, y, label }, index) => (
+        <span
+          className="blueprint-point"
+          style={{ '--point-x': `${x}%`, '--point-y': `${y}%` } as CSSProperties}
+          key={label}
+        >
+          {index + 1}
+        </span>
+      ))}
+    </div>
   )
 }
 
 function BlueprintButton({ enabled, controls, toggle }: { enabled: boolean; controls: string; toggle: () => void }) {
   return (
     <button className="blueprint-toggle rounded-full" type="button" aria-pressed={enabled} aria-controls={controls} onClick={toggle}>
-      <Crosshair size={20} aria-hidden="true" />光学透视
+      <Crosshair size={18} aria-hidden="true" />{ui.blueprint}
     </button>
   )
 }
 
-function WorkFrame({ work, blueprint, eager, children }: {
-  work: Work; blueprint: boolean; eager?: boolean; children?: (photo: ReactNode) => ReactNode
+function WorkFrame({ work, blueprint, interactive, eager }: {
+  work: Work; blueprint: boolean; interactive: boolean; eager?: boolean
 }) {
-  const photo = <ExhibitImage {...workImages[work.id]} eager={eager} />
+  const frame = useRef<HTMLDivElement>(null)
+  const surface = useSurfacePointer()
+  const { scrollYProgress } = useScroll({ target: frame, offset: ['start end', 'end start'] })
+  const drift = useTransform(scrollYProgress, [0, 1], [-6, 6])
+  const rotateX = useTransform(surface.y, [-1, 1], [5, -5])
+  const rotateY = useTransform(surface.x, [-1, 1], [-7, 7])
+  const sheenX = useTransform(surface.x, [-1, 1], [-115, 115])
+  const sheenY = useTransform(surface.y, [-1, 1], [-45, 45])
+  const tilt = interactive && !surface.reduced
+
   return (
-    <div className="work-frame rounded-2xl" data-blueprint={blueprint}>
-      <div className="work-photo-plane">{children ? children(photo) : photo}</div>
-      <BlueprintOverlay points={work.blueprint} enabled={blueprint} />
+    <div
+      ref={frame}
+      className="work-perspective"
+      onPointerMove={tilt ? surface.track : undefined}
+      onPointerLeave={tilt ? surface.reset : undefined}
+    >
+      <motion.div className="work-frame" data-blueprint={blueprint} style={tilt ? { rotateX, rotateY } : undefined}>
+        <motion.div
+          className="work-photo-plane"
+          data-drift={!interactive && !surface.reduced && !blueprint}
+          style={!interactive && !surface.reduced && !blueprint ? { y: drift } : undefined}
+        >
+          <ExhibitImage {...workImages[work.id]} eager={eager} />
+        </motion.div>
+        {tilt && (
+          <motion.span className="work-sheen" aria-hidden="true" style={{ x: sheenX, y: sheenY, opacity: surface.hover }} />
+        )}
+        <BlueprintOverlay points={work.blueprint} enabled={blueprint} />
+      </motion.div>
     </div>
   )
 }
 
-function WorkCopy({ work }: { work: Work }) {
+function BlueprintReadout({ work, id, enabled }: { work: Work; id: string; enabled: boolean }) {
+  return (
+    <ol className="blueprint-readout" id={id} hidden={!enabled}>
+      {work.blueprint.map(({ label, value }) => (
+        <li key={label}><strong>{label}</strong><span>{value}</span></li>
+      ))}
+    </ol>
+  )
+}
+
+function WorkCopy({ work, titleId }: { work: Work; titleId: string }) {
   return (
     <div className="work-copy">
-      <p className="work-category">{work.category}</p>
-      <h3 id={`work-title-${work.id}`}>{work.title}</h3>
+      <p className="work-category"><span>{work.category}</span><span>{work.tag}</span></p>
+      <h3 id={titleId}>{work.title}</h3>
       <p className="work-subtitle">{work.subtitle}</p>
       <p className="work-story">{work.story}</p>
-      <ul className="work-specs" aria-label="产品规格">
-        {work.specs.map((spec) => <li className="rounded-full" key={spec}>{spec}</li>)}
+      <p className="work-impact"><Pulse size={18} weight="bold" aria-hidden="true" />{work.impact}</p>
+      <ul className="work-specs" aria-label={ui.workSpecs}>
+        {work.specs.map((spec) => <li key={spec}>{spec}</li>)}
       </ul>
     </div>
   )
 }
 
-function MobilePhoto({ target, children }: { target: RefObject<HTMLElement | null>; children: ReactNode }) {
-  const { scrollYProgress } = useScroll({ target, offset: ['start end', 'end start'] })
-  const drift = useTransform(scrollYProgress, [0, 1], [-7, 7])
-  return <motion.div className="work-photo-drift" style={{ y: drift }}>{children}</motion.div>
-}
-
-function LinearWork({ work, parallax }: { work: Work; parallax: boolean }) {
-  const panel = useRef<HTMLElement>(null)
+function StackedWork({ work }: { work: Work }) {
   const { playDetent } = useSound()
   const [blueprint, setBlueprint] = useState(false)
   const id = useId()
+
   return (
-    <article ref={panel} className="work-linear" id={`work-${work.id}`} aria-labelledby={`work-title-${work.id}`}>
-      <div className="work-controls">
-        <BlueprintButton enabled={blueprint} controls={id} toggle={() => { playDetent(); setBlueprint(!blueprint) }} />
+    <article className="work-stacked" id={`work-${work.id}`} aria-labelledby={`${id}-title`}>
+      <WorkFrame work={work} blueprint={blueprint} interactive={false} />
+      <div className="work-stacked-controls">
+        <p>{work.chapter}</p>
+        <BlueprintButton enabled={blueprint} controls={id} toggle={() => { playDetent(); setBlueprint((current) => !current) }} />
       </div>
-      <div className="work-panel">
-        <div id={id} className="work-visual">
-          <WorkFrame work={work} blueprint={blueprint}>
-            {parallax ? (photo) => <MobilePhoto target={panel}>{photo}</MobilePhoto> : undefined}
-          </WorkFrame>
-        </div>
-        <WorkCopy work={work} />
-      </div>
+      <BlueprintReadout work={work} id={id} enabled={blueprint} />
+      <WorkCopy work={work} titleId={`${id}-title`} />
     </article>
   )
 }
 
-function PinnedGallery() {
-  const section = useRef<HTMLElement>(null)
-  const trigger = useRef<ScrollTrigger | null>(null)
-  const buttons = useRef<(HTMLButtonElement | null)[]>([])
-  const progressBar = useRef<HTMLSpanElement>(null)
-  const { playDetent } = useSound()
+function CommandDeck() {
+  const [active, setActive] = useState(0)
   const [blueprint, setBlueprint] = useState(false)
+  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const { reduced } = useSpatialInput()
+  const { playDetent } = useSound()
+  const id = useId()
+  const work = works[active]
 
-  useLayoutEffect(() => {
-    const element = section.current
-    if (!element) return
-
-    const media = gsap.matchMedia()
-    media.add(pinQuery, () => {
-      const panels = gsap.utils.toArray<HTMLElement>('.work-panel', element)
-      const frames = gsap.utils.toArray<HTMLElement>('.work-visual', element)
-      const photos = gsap.utils.toArray<HTMLElement>('.work-photo-plane', element)
-      const copies = gsap.utils.toArray<HTMLElement>('.work-copy', element)
-      const progress = gsap.quickSetter(progressBar.current, 'scaleX')
-      let active = -1
-
-      const timeline = gsap.timeline({
-        defaults: { ease: 'sine.inOut' },
-        onUpdate() {
-          progress(timeline.progress())
-          const next = gsap.utils.clamp(0, panels.length - 1,
-            Math.round((timeline.time() - openingHold) / chapterBeat))
-          if (next === active) return
-          active = next
-          buttons.current.forEach((button, index) => button?.setAttribute('aria-pressed', String(index === active)))
-          panels.forEach((panel, index) => {
-            panel.setAttribute('aria-hidden', String(index !== active))
-            panel.dataset.active = String(index === active)
-          })
-        },
-      })
-
-      gsap.set(panels.slice(1), { autoAlpha: 0 })
-      gsap.set(photos[0], { scale: 1.035 })
-      const endTime = chapterTime(panels.length - 1) + 0.33
-
-      panels.forEach((panel, index) => {
-        const center = chapterTime(index)
-        const entry = center - (chapterBeat + transitionDuration) / 2
-        const exit = center + (chapterBeat - transitionDuration) / 2
-        const duration = transitionDuration
-
-        if (index > 0) {
-          timeline.fromTo(panel, { autoAlpha: 0 }, { autoAlpha: 1, duration, immediateRender: false }, entry)
-            .fromTo(frames[index], { x: 36, y: 17 }, { x: 0, y: 0, duration }, entry)
-            .fromTo(photos[index], { scale: 1.095 }, { scale: 1.035, duration }, entry)
-            .fromTo(copies[index], { x: -25, y: 34 }, { x: 0, y: 0, duration }, entry)
-        }
-
-        const holdStart = index === 0 ? 0 : entry + duration
-        const holdEnd = index === panels.length - 1 ? endTime : exit
-        timeline.to(photos[index], { scale: 1, duration: holdEnd - holdStart, ease: 'none' }, holdStart)
-        timeline.to(copies[index], { y: -5, duration: holdEnd - holdStart, ease: 'none' }, holdStart)
-
-        if (index < panels.length - 1) {
-          timeline.to(panel, { autoAlpha: 0, duration }, exit)
-            .to(frames[index], { x: -28, y: -13, duration }, exit)
-            .to(copies[index], { x: 25, y: 24, duration }, exit)
-        }
-      })
-
-      const pin = ScrollTrigger.create({
-        trigger: element,
-        animation: timeline,
-        start: 'top top',
-        end: () => `+=${Math.round(window.innerHeight * 3.1)}`,
-        pin: true,
-        scrub: 0.75,
-        anticipatePin: 1,
-      })
-      trigger.current = pin
-      return () => { trigger.current = null }
-    }, section)
-
-    return () => media.revert()
-  }, [])
-
-  function jump(index: number) {
-    const pin = trigger.current
-    const timeline = pin?.animation
-    if (!pin || !timeline) return
-    const target = chapterTime(index) / timeline.duration()
-    window.scrollTo({ top: pin.start + (pin.end - pin.start) * target, behavior: 'instant' })
-    pin.update()
-    pin.getTween()?.progress(1)
-    timeline.progress(target)
+  function select(index: number) {
+    if (index === active) return
+    playDetent()
+    setActive(index)
   }
 
   function handleKeys(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -214,70 +137,96 @@ function PinnedGallery() {
     else if (event.key === 'End') next = works.length - 1
     else return
     event.preventDefault()
-    buttons.current[next]?.focus({ preventScroll: true })
-    jump(next)
+    select(next)
+    if (event.currentTarget.getAttribute('role') === 'tab') tabs.current[next]?.focus({ preventScroll: true })
+    else {
+      const group = event.currentTarget.parentElement
+      group?.querySelectorAll('button')[next]?.focus({ preventScroll: true })
+    }
   }
 
   return (
-    <section ref={section} id="works" className="section-space works works-pinned" aria-labelledby="works-title">
-      <div className="site-shell">
-        <header className="section-heading"><h2 id="works-title">代表作品</h2></header>
-        <div className="work-controls work-pinned-controls">
-          <div className="work-chapters" role="group" aria-label="切换作品">
-            {works.map((work, index) => (
-              <button
-                type="button"
-                key={work.id}
-                ref={(button) => { buttons.current[index] = button }}
-                aria-pressed={index === 0}
-                aria-controls={`work-${work.id}`}
-                onClick={() => { playDetent(); jump(index) }}
-                onKeyDown={(event) => handleKeys(event, index)}
-              >
-                {work.chapter}
-              </button>
-            ))}
-          </div>
-          <BlueprintButton
-            enabled={blueprint}
-            controls="work-stage"
-            toggle={() => { playDetent(); setBlueprint(!blueprint) }}
-          />
-        </div>
-        <div className="work-waveguide" aria-hidden="true"><span ref={progressBar} /></div>
-        <div className="work-stage" id="work-stage">
-          {works.map((work, index) => (
-            <article
-              id={`work-${work.id}`}
-              className="work-panel"
-              key={work.id}
-              data-active={index === 0}
-              aria-hidden={index !== 0}
-              aria-labelledby={`work-title-${work.id}`}
+    <div className="work-deck">
+      <div className="work-controls">
+        <div className="work-chapters" role="tablist" aria-label={ui.workChapters}>
+          {works.map(({ id: workId, chapter }, index) => (
+            <button
+              className="work-chapter rounded-full"
+              id={`${id}-tab-${index}`}
+              key={workId}
+              ref={(button) => { tabs.current[index] = button }}
+              type="button"
+              role="tab"
+              aria-selected={active === index}
+              aria-controls={`${id}-stage`}
+              tabIndex={active === index ? 0 : -1}
+              onClick={() => select(index)}
+              onKeyDown={(event) => handleKeys(event, index)}
             >
-              <div className="work-visual"><WorkFrame work={work} blueprint={blueprint} eager /></div>
-              <WorkCopy work={work} />
-            </article>
+              {active === index && (
+                <motion.span className="work-chapter-highlight rounded-full" layoutId={reduced ? undefined : id} transition={chapterSpring} />
+              )}
+              {chapter}
+            </button>
           ))}
         </div>
-        <p className="work-concept-note">视觉光影概念演绎 · 实机外观以官方发布为准</p>
+        <BlueprintButton enabled={blueprint} controls={`${id}-blueprint`} toggle={() => { playDetent(); setBlueprint((current) => !current) }} />
       </div>
-    </section>
+      <div className="work-waveguide" aria-hidden="true">
+        <motion.span animate={{ scaleX: (active + 1) / works.length }} initial={false} transition={reduced ? { duration: 0 } : chapterSpring} />
+      </div>
+      <div className="work-stage" id={`${id}-stage`} role="tabpanel" aria-labelledby={`${id}-tab-${active}`} tabIndex={0}>
+        <motion.article
+          className="work-panel grid lg:grid-cols-12"
+          key={work.id}
+          aria-labelledby={`${id}-title`}
+          initial={reduced ? false : { opacity: 0.45, y: 7 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduced ? 0 : 0.23, ease: 'easeOut' }}
+        >
+          <div className="work-visual lg:col-span-7">
+            <WorkFrame work={work} blueprint={blueprint} interactive eager />
+            <BlueprintReadout work={work} id={`${id}-blueprint`} enabled={blueprint} />
+          </div>
+          <div className="lg:col-span-5">
+            <WorkCopy work={work} titleId={`${id}-title`} />
+          </div>
+        </motion.article>
+      </div>
+
+      <div className="work-filmstrip" role="group" aria-label={ui.workFilmstrip}>
+        {works.map(({ id: workId, chapter }, index) => (
+          <button
+            className="work-tile"
+            key={workId}
+            type="button"
+            aria-pressed={active === index}
+            aria-controls={`${id}-stage`}
+            onClick={() => select(index)}
+            onKeyDown={(event) => handleKeys(event, index)}
+          >
+            <ExhibitImage {...workImages[workId]} alt="" />
+            <span>{chapter}</span>
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }
 
 export function WorksExhibition() {
-  const pinned = useMediaQuery(pinQuery)
-  const parallax = useMediaQuery(mobileMotionQuery)
-  if (pinned) return <PinnedGallery />
+  const desktop = useMediaQuery('(min-width: 1024px)')
+
   return (
-    <section className="section-space works works-linear" id="works" aria-labelledby="works-title">
+    <section className="section-space works" id="works" aria-labelledby="works-title">
       <div className="site-shell">
-        <header className="section-heading"><h2 id="works-title">代表作品</h2></header>
-        <div className="work-stage">
-          {works.map((work) => <LinearWork work={work} parallax={parallax} key={work.id} />)}
-        </div>
-        <p className="work-concept-note">视觉光影概念演绎 · 实机外观以官方发布为准</p>
+        <header className="section-heading"><h2 id="works-title">{ui.worksTitle}</h2></header>
+        {desktop ? <CommandDeck /> : (
+          <div className="work-stack">
+            {works.map((work) => <StackedWork work={work} key={work.id} />)}
+          </div>
+        )}
+        <p className="work-concept-note">{ui.illustrationNote}</p>
       </div>
     </section>
   )

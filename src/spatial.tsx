@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import type { ReactNode } from 'react'
-import { useMotionValue, useSpring, useTransform } from 'motion/react'
+import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
+import { useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
 import type { MotionValue } from 'motion/react'
 
 type OrientationConstructor = typeof DeviceOrientationEvent & {
@@ -146,4 +146,38 @@ export function useSpatialInput() {
   const input = useContext(SpatialContext)
   if (!input) throw new Error('SpatialInputProvider is required')
   return input
+}
+
+export function useSurfacePointer() {
+  const { reduced } = useSpatialInput()
+  const pointerX = useMotionValue(0)
+  const pointerY = useMotionValue(0)
+  const presence = useMotionValue(0)
+  const x = useSpring(pointerX, spatialSpring)
+  const y = useSpring(pointerY, spatialSpring)
+  const hover = useSpring(presence, spatialSpring)
+
+  function track(event: ReactPointerEvent<HTMLElement>) {
+    if (reduced || event.pointerType === 'touch') return
+    const bounds = event.currentTarget.getBoundingClientRect()
+    pointerX.set(clamp((event.clientX - bounds.left) / bounds.width * 2 - 1))
+    pointerY.set(clamp((event.clientY - bounds.top) / bounds.height * 2 - 1))
+    presence.set(1)
+  }
+
+  function reset() {
+    pointerX.set(0)
+    pointerY.set(0)
+    presence.set(0)
+  }
+
+  return { reduced, x, y, hover, track, reset }
+}
+
+export function useOpticalSpotlight() {
+  const { x, y, hover, track, reset } = useSurfacePointer()
+  const left = useTransform(x, [-1, 1], [0, 100])
+  const top = useTransform(y, [-1, 1], [0, 100])
+  const background = useMotionTemplate`radial-gradient(ellipse 270px 175px at ${left}% ${top}%, rgb(196 248 42 / 16%), transparent 100%)`
+  return { events: { onPointerMove: track, onPointerLeave: reset }, style: { background, opacity: hover } }
 }

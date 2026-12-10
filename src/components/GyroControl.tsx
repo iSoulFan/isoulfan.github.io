@@ -1,5 +1,6 @@
 import { DeviceMobile } from '@phosphor-icons/react'
 import { useId } from 'react'
+import { ui } from '../data/site'
 import { useSpatialInput } from '../spatial'
 
 export function GyroControl() {
@@ -10,8 +11,8 @@ export function GyroControl() {
   const enabled = gyroStatus === 'enabled'
   const waiting = gyroStatus === 'requesting' || gyroStatus === 'waiting'
   const feedback = gyroStatus === 'denied'
-    ? '设备未授予传感器权限'
-    : gyroStatus === 'unavailable' ? '暂时无法读取设备传感器' : ''
+    ? ui.gyroDenied
+    : gyroStatus === 'unavailable' ? ui.gyroUnavailable : ''
 
   return (
     <div className="gyro-control">
@@ -24,7 +25,7 @@ export function GyroControl() {
         disabled={waiting}
       >
         <DeviceMobile aria-hidden="true" size={17} />
-        {waiting ? '正在连接传感器' : enabled ? '关闭晃动视差' : '开启晃动视差'}
+        {waiting ? ui.gyroWaiting : enabled ? ui.gyroOff : ui.gyroOn}
       </button>
       <span className="gyro-feedback" id={feedbackId} role="status">{feedback}</span>
     </div>

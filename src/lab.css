@@ -148,7 +148,7 @@
 .lab-chip[aria-pressed="true"] { color: var(--obsidian); border-color: var(--volt); }
 .lab-chip:not([aria-pressed="true"]):hover { color: var(--volt); border-color: var(--volt); }
 .chip-selected { position: absolute; z-index: -1; inset: -1px; background: var(--volt); }
-.lens-readout, .material-caption {
+.lens-readout {
   min-height: 3.7em;
   margin-top: 13px;
   color: var(--smoke);
@@ -156,43 +156,25 @@
   line-height: 1.65;
 }
 .lens-role { color: var(--volt); font-weight: 600; }
-.material-caption { color: var(--titanium); }
-
-.objects-cell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.36fr); background: linear-gradient(110deg, var(--surface), var(--panel)); }
-.objects-cell .lab-cell-body { align-content: center; }
-.material-stage {
-  display: grid;
-  align-items: center;
-  min-width: 0;
-  padding: clamp(10px, 1.45vw, 23px);
-  overflow: clip;
-  perspective: 1050px;
-}
-.material-frame {
-  position: relative;
-  overflow: clip;
-  isolation: isolate;
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--hairline);
-  background: var(--obsidian);
-  box-shadow: 0 16px 45px rgb(0 0 0 / 35%);
-}
-.material-photo { position: absolute; inset: 0; }
-.material-sheen {
+.ai-optic-sweep {
   position: absolute;
-  inset: -30%;
+  inset: -4%;
+  border-radius: 50%;
+  background: conic-gradient(from 75deg, transparent 0 56%, rgb(196 248 42 / 13%) 69%, var(--volt) 79%, transparent 80%);
+  mask: radial-gradient(closest-side, transparent 66%, black 67% 69%, transparent 70% 86%, black 87% 89%, transparent 90% 97%, black 98% 99%, transparent);
+  animation: lens-sweep 12s linear infinite;
   pointer-events: none;
-  background: linear-gradient(119deg, transparent 37%, rgb(244 246 250 / 12%) 48%, transparent 52%, rgb(196 248 42 / 7%) 54%, transparent 60%);
 }
+.ai-optic[data-model="1"] .ai-optic-sweep { animation-direction: reverse; }
+.ai-optic[data-model="2"] .ai-optic-sweep { animation-duration: 7s; }
+@keyframes lens-sweep { to { transform: rotate(360deg); } }
 
-@media (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   .lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .objects-cell { grid-column: 1 / -1; }
 }
 
 @media (max-width: 767px) {
-  .lab-grid, .objects-cell { grid-template-columns: 1fr; }
-  .material-stage { padding: 0 12px 12px; }
+  .lab-grid { grid-template-columns: minmax(0, 1fr); }
   .purrcam-photo, .ai-optic { height: clamp(216px, 61vw, 325px); }
   .ai-optic-housing { width: min(55%, 235px); }
   .lab-description { font-size: 0.89rem; }
@@ -207,5 +189,5 @@
 
 
 @media (prefers-reduced-motion: reduce) {
-  .purrcam-capture[data-captured="true"] img { animation: none; }
+  .purrcam-capture[data-captured="true"] img, .ai-optic-sweep { animation: none; }
 }

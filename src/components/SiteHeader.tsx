@@ -1,56 +1,66 @@
-import { useEffect, useRef, useState } from 'react'
-import { List, SpeakerHigh, SpeakerSlash, X } from '@phosphor-icons/react'
-import { motion, useScroll } from 'motion/react'
-import { identity, navigation, type TapeSide } from '../data/site'
-import { useSound } from '../sound'
+import { useEffect, useState } from 'react'
+import { List, X } from '@phosphor-icons/react'
+import { motion, useReducedMotion, useScroll } from 'motion/react'
+import { identity } from '../data/site'
 
-export function SiteHeader({ side }: { side: TapeSide }) {
+const navLinks = [
+  { href: '#about', label: '关于' },
+  { href: '#journey', label: '2011 → 2026' },
+  { href: '#side-b', label: 'B 面' },
+  { href: '#contact', label: '联系' },
+]
+
+export function SiteHeader() {
   const [open, setOpen] = useState(false)
-  const menu = useRef<HTMLButtonElement>(null)
-  const { soundEnabled, toggleSound } = useSound()
+  const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll()
 
   useEffect(() => {
     if (!open) return
-    const desktop = window.matchMedia('(min-width: 640px)')
-    const closeAtDesktop = (event: MediaQueryListEvent) => { if (event.matches) setOpen(false) }
-    desktop.addEventListener('change', closeAtDesktop)
-    return () => desktop.removeEventListener('change', closeAtDesktop)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    const mq = window.matchMedia('(min-width: 640px)')
+    const onChange = () => {
+      if (mq.matches) setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    mq.addEventListener('change', onChange)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      mq.removeEventListener('change', onChange)
+    }
   }, [open])
 
   return (
-    <header className="site-header" onKeyDown={(event) => {
-      if (event.key === 'Escape' && open) {
-        setOpen(false)
-        menu.current?.focus()
-      }
-    }}>
-      <div className="wrap header-inner">
-        <a className="brand" href="#top" onClick={() => setOpen(false)}>
-          <span className="woven emblem" aria-hidden="true" />
-          <strong>{identity.name}</strong>
-          <small className="mono">EDITION 1991</small>
+    <header className="site-header">
+      <div className="container header-inner">
+        <a href="#top" className="brand" onClick={() => setOpen(false)}>
+          <span className="brand-mark" aria-hidden="true" />
+          <span className="brand-name">{identity.name}</span>
+          <span className="brand-cn">{identity.chineseName}</span>
         </a>
-        <nav id="site-navigation" aria-label="主导航" className={open ? 'header-nav is-open' : 'header-nav'}>
-          {navigation.map(({ href, label }) => (
-            <a key={href} href={href} onClick={() => setOpen(false)}
-              data-tape-selected={(side === 'a' && href === '#journey') || (side === 'b' && href === '#side-b')}>
+
+        <nav className={`site-nav ${open ? 'is-open' : ''}`} id="site-nav" aria-label="主导航">
+          {navLinks.map(({ href, label }) => (
+            <a key={href} href={href} onClick={() => setOpen(false)}>
               {label}
             </a>
           ))}
         </nav>
-        <div className="header-controls">
-          <button className="sound-switch" type="button" aria-pressed={soundEnabled} onClick={toggleSound}>
-            {soundEnabled ? <SpeakerHigh weight="fill" /> : <SpeakerSlash />}
-            音效
-          </button>
-          <button className="menu-switch" type="button" ref={menu} aria-label={open ? '关闭导航' : '打开导航'}
-            aria-expanded={open} aria-controls="site-navigation" onClick={() => setOpen(!open)}>
-            {open ? <X /> : <List />}
-          </button>
-        </div>
+
+        <button
+          type="button"
+          className="nav-toggle"
+          aria-expanded={open}
+          aria-controls="site-nav"
+          aria-label={open ? '关闭菜单' : '打开菜单'}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? <X size={20} /> : <List size={20} />}
+        </button>
       </div>
-      <motion.div className="scroll-rule" style={{ scaleX: scrollYProgress }} aria-hidden="true" />
+      {!reduced && <motion.div className="reading-rule" style={{ scaleX: scrollYProgress }} aria-hidden="true" />}
     </header>
   )
 }

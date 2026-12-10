@@ -160,7 +160,13 @@ export function TitaniumCardFooter() {
                 {status === 'copied' ? <Check size={19} weight="bold" aria-hidden="true" /> : <CopySimple size={19} weight="bold" aria-hidden="true" />}
                 {status === 'copied' ? '已复制' : '复制邮箱'}
               </button>
-              <a className="button button-outline rounded-full whitespace-nowrap" href={identity.github} lang="en">
+              <a
+                className="button button-outline rounded-full whitespace-nowrap"
+                href={identity.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                lang="en"
+              >
                 <GithubLogo size={19} aria-hidden="true" />GitHub<ArrowUpRight size={15} aria-hidden="true" />
               </a>
             </div>

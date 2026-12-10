@@ -95,9 +95,9 @@ button:disabled { cursor: wait; }
   z-index: var(--layer-nav);
   inset: 0 0 auto;
   border-bottom: 1px solid var(--hairline);
-  background: rgb(8 9 12 / 90%);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: rgb(8 9 12 / 94%);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
 .header-waveguide {
   position: absolute;
@@ -568,6 +568,7 @@ button:disabled { cursor: wait; }
   .hero-bezel { inset: 12% 7%; }
   .hero-stage-column .gyro-control { margin-top: 12px; }
   .dialogue-body { padding-left: var(--gutter); }
+  .marquee { padding-top: 24px; padding-bottom: 64px; }
   .principles { grid-template-columns: 1fr; gap: 28px; }
   .principles li:nth-child(n) { margin-top: 0; padding-top: 17px; }
   .contact-grid { grid-template-columns: 1fr; gap: 23px; }

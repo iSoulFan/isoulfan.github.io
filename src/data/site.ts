@@ -1,14 +1,17 @@
-import editorial from './editorial.json'
+import data from './sparks.json'
 
-export const { identity, hero, essay, chapters, side_b: sideB, contact } = editorial
+export const { site, categories, issues, entries } = data
+
+export const latestIssue = issues[0]
 
 export const metadata = {
-  title: `${identity.chineseName} · ${identity.name} | 十五年硬件现场`,
-  description: hero.subhead,
-  url: 'https://isoulfan.github.io/',
-  domain: identity.domain,
+  title: `${site.brand} | ${site.chineseName} · ${site.name}`,
+  description: site.intro,
+  url: site.url,
+  domain: site.domain,
   image: 'https://isoulfan.github.io/assets/og-cover.jpg',
 }
 
-export type Chapter = (typeof chapters)[number]
-export type SideBObject = (typeof sideB.objects)[number]
+export type Category = (typeof categories)[number]
+export type Issue = (typeof issues)[number]
+export type SparkEntry = (typeof entries)[number]

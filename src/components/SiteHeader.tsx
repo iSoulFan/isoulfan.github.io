@@ -4,9 +4,10 @@ import { motion, useReducedMotion, useScroll } from 'motion/react'
 import { latestIssue, site } from '../data/site'
 
 const navLinks = [
-  { href: '#sparks', label: '灵感流' },
-  { href: '#chapter-life', label: '生活微光' },
-  { href: '#about', label: '关于' },
+  { href: '#sparks', label: '观点' },
+  { href: '#works', label: '作品集锦' },
+  { href: '#timeline', label: '履历' },
+  { href: '#contact', label: '联系' },
 ]
 
 export function SiteHeader() {

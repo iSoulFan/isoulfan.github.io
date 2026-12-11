@@ -1,7 +1,16 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, Check, CopySimple } from '@phosphor-icons/react'
 import { motion, useReducedMotion } from 'motion/react'
-import { categories, entries, issues, latestIssue, site, type SparkEntry } from './data/site'
+import {
+  categories,
+  entries,
+  issues,
+  latestIssue,
+  site,
+  timeline,
+  works,
+  type SparkEntry,
+} from './data/site'
 import { SiteHeader } from './components/SiteHeader'
 
 const ease = [0.16, 1, 0.3, 1] as const
@@ -98,7 +107,7 @@ export function App() {
         initial: { opacity: 0, y: 12 },
         whileInView: { opacity: 1, y: 0 },
         viewport: { once: true, amount: 0.12 },
-        transition: { duration: 0.48, ease },
+        transition: { duration: 0.45, ease },
       }
 
   function renderStandardCard(item: SparkEntry) {
@@ -161,56 +170,7 @@ export function App() {
     }
 
     for (const item of items) {
-      if (item.layout === 'spotlight') {
-        flushBuffer(`pre-${item.id}`)
-        const copied = copiedId === item.id
-        blocks.push(
-          <motion.article key={item.id} className="spotlight-box" {...reveal}>
-            <div className="spotlight-glow" aria-hidden="true" />
-            <div className="spotlight-inner">
-              <div className="sp-top">
-                <div className="sp-meta">
-                  <span className="sp-num">{item.num}</span>
-                  <span className="sp-pill">{item.tag}</span>
-                </div>
-                <div className="card-actions">
-                  <time className="sp-date mono">{item.date}</time>
-                  <button
-                    type="button"
-                    className="quote-copy-btn quote-copy-btn--dark mono"
-                    aria-label={`复制「${item.title}」`}
-                    onClick={() => handleCopy(item.id, `「${item.quote}」 ${site.name} (${site.domain})`)}
-                  >
-                    {copied ? <Check size={13} weight="bold" aria-hidden="true" /> : <CopySimple size={13} aria-hidden="true" />}
-                    <span>{copied ? '已复制' : '摘录'}</span>
-                  </button>
-                </div>
-              </div>
-
-              <h3 className="sp-headline">{item.title}</h3>
-              <p className="sp-quote">{item.quote}</p>
-              <p className="sp-note">{item.note}</p>
-
-              {item.bookmarks && item.bookmarks.length > 0 && (
-                <>
-                  <div className="sp-divider" />
-                  <div className="bookmark-grid">
-                    {item.bookmarks.map((bm) => (
-                      <div key={bm.label} className="bookmark-card">
-                        <div className="bm-top">
-                          <span className="bm-label">{bm.label}</span>
-                          <span className="bm-meta mono">{bm.meta}</span>
-                        </div>
-                        <p className="bm-text">{bm.text}</p>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          </motion.article>,
-        )
-      } else if (item.layout === 'lead' || item.layout === 'wide') {
+      if (item.layout === 'lead' || item.layout === 'wide') {
         flushBuffer(`pre-${item.id}`)
         blocks.push(renderStandardCard(item))
       } else {
@@ -227,7 +187,7 @@ export function App() {
       <SiteHeader />
 
       <main id="main" tabIndex={-1}>
-        {/* MASTHEAD & COVER */}
+        {/* MASTHEAD */}
         <section id="top" className="masthead-section" aria-labelledby="cover-title">
           <div className="container">
             <div className="kicker-bar">
@@ -247,7 +207,7 @@ export function App() {
             <div className="hero-row">
               <div className="hero-left">
                 <div className="hero-title-line">
-                  <h1 id="cover-title" className="hero-title hero-wordmark">
+                  <h1 id="cover-title" className="hero-title">
                     {site.headline}
                   </h1>
                   <span className="hero-issue mono">{latestIssue.label}</span>
@@ -257,9 +217,9 @@ export function App() {
               <SparkEmblem />
             </div>
 
-            {/* EDITORIAL FILTER BAR */}
-            <div className="filter-bar" role="region" aria-label="按主题筛选灵感">
-              <div className="filter-pills" role="tablist" aria-label="主题分类">
+            {/* FILTER & QUICK JUMP BAR */}
+            <div className="filter-bar" role="region" aria-label="按主题筛选观点">
+              <div className="filter-pills" role="tablist" aria-label="观点分类">
                 <button
                   type="button"
                   role="tab"
@@ -268,7 +228,7 @@ export function App() {
                   onClick={() => setActiveCategory('all')}
                 >
                   <span className="filter-num mono">{String(categoryCounts.all).padStart(2, '0')}</span>
-                  <span>全部灵感</span>
+                  <span>全部观点</span>
                 </button>
                 {categories.map((cat) => (
                   <button
@@ -306,16 +266,17 @@ export function App() {
                   ))}
                 </div>
               ) : (
-                <p className="issue-status mono">
-                  {latestIssue.period}
-                </p>
+                <div className="quick-jumps mono">
+                  <a href="#works">03 作品集锦 ↓</a>
+                  <a href="#timeline">04 十五年履历 ↓</a>
+                </div>
               )}
             </div>
           </div>
         </section>
 
-        {/* LIVING SPARK STREAM */}
-        <section id="sparks" className="stream-section" aria-label="灵感条目">
+        {/* PART 1 · IDEAS & SHARP TAKES */}
+        <section id="sparks" className="stream-section" aria-label="观点与洞察">
           <div className="container stream-stack">
             {visibleCategories.map((cat) => (
               <div key={cat.id} id={`chapter-${cat.id}`} className="chapter">
@@ -330,18 +291,92 @@ export function App() {
                 <div className="chapter-body">{renderChapterCards(cat.items)}</div>
               </div>
             ))}
+
+            {/* PART 2 · SHIPPED PRODUCTS & WORKS SHOWCASE */}
+            <div id="works" className="chapter">
+              <header className="chapter-head">
+                <div className="chapter-left">
+                  <span className="chapter-code">03</span>
+                  <h2 className="chapter-title">代表作品集锦</h2>
+                </div>
+                <p className="chapter-sub">从光学声学到 AI 穿戴，真正推向市场的产品</p>
+              </header>
+
+              <div className="works-grid">
+                {works.map((w, idx) => (
+                  <motion.article
+                    key={w.id}
+                    className={`work-card ${idx === 0 ? 'work-card--featured' : ''}`}
+                    {...reveal}
+                  >
+                    <div className="card-top">
+                      <div className="card-meta">
+                        <span className="work-code mono">{w.code}</span>
+                        <span className="meta-dot" aria-hidden="true" />
+                        <span className="spark-tag">{w.tag}</span>
+                      </div>
+                      <span className="spark-date mono">{w.years}</span>
+                    </div>
+
+                    <div className="work-title-row">
+                      <h3 className="work-name">{w.name}</h3>
+                      <span className="work-models mono">{w.models}</span>
+                    </div>
+
+                    <p className="work-summary">{w.summary}</p>
+                    <p className="work-highlight mono">{w.highlight}</p>
+                  </motion.article>
+                ))}
+              </div>
+            </div>
+
+            {/* PART 3 · 15-YEAR TRACK RECORD LEDGER (DARK INK ARCHIVE BLOCK) */}
+            <div id="timeline" className="chapter">
+              <header className="chapter-head">
+                <div className="chapter-left">
+                  <span className="chapter-code">04</span>
+                  <h2 className="chapter-title">十五年现场履历</h2>
+                </div>
+                <p className="chapter-sub">2011 - 2026 · 从西南售后到深圳 AI 穿戴</p>
+              </header>
+
+              <motion.div className="ledger-box" {...reveal}>
+                <div className="ledger-glow" aria-hidden="true" />
+                <div className="ledger-inner">
+                  <div className="ledger-top">
+                    <span className="ledger-kicker mono">TRACK RECORD · 2011 → 2026</span>
+                    <span className="ledger-role">{site.role}</span>
+                  </div>
+
+                  <ol className="ledger-list">
+                    {timeline.map((step) => (
+                      <li key={step.years} className="ledger-item">
+                        <div className="ledger-left">
+                          <span className="ledger-years mono">{step.years}</span>
+                          <span className="ledger-place">{step.place}</span>
+                        </div>
+                        <div className="ledger-right">
+                          <h3 className="ledger-title">{step.role}</h3>
+                          <p className="ledger-detail">{step.detail}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </motion.div>
+            </div>
           </div>
         </section>
       </main>
 
-      {/* QUIET ABOUT & COLOPHON */}
-      <footer id="about" className="footer-section" aria-labelledby="about-title">
+      {/* CONTACT & COLOPHON */}
+      <footer id="contact" className="footer-section" aria-labelledby="contact-title">
         <div className="container">
           <div className="footer-grid">
             <div className="footer-about">
-              <p className="footer-kicker mono">ABOUT / {site.name}</p>
-              <h2 id="about-title">{site.aboutTitle}</h2>
-              <p className="footer-bio">{site.aboutText}</p>
+              <p className="footer-kicker mono">CONTACT / {site.name}</p>
+              <h2 id="contact-title">{site.chineseName} · {site.name}</h2>
+              <p className="footer-bio">{site.contactLead}</p>
             </div>
 
             <div className="footer-contact">
@@ -350,10 +385,8 @@ export function App() {
                   <p className="contact-brand">{site.name}</p>
                   <p className="contact-cn">{site.chineseName} · {site.cities}</p>
                 </div>
-                <span className="contact-tag mono">DOPE iSOUL</span>
+                <span className="contact-tag mono">{site.brand}</span>
               </div>
-
-              <p className="contact-lead">{site.contactLead}</p>
 
               <div className="contact-links">
                 <div className="email-row">
@@ -388,7 +421,7 @@ export function App() {
           </div>
 
           <div className="colophon mono">
-            <span>© {site.startedAt} {site.brand}</span>
+            <span>© {site.year} {site.brand}</span>
             <span>{site.domain}</span>
             <a href="#top">回到顶部 ↑</a>
           </div>

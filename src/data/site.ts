@@ -1,6 +1,6 @@
 import data from './sparks.json'
 
-export const { site, categories, issues, entries } = data
+export const { site, categories, issues, entries, works, timeline } = data
 
 export const latestIssue = issues[0]
 
@@ -15,3 +15,5 @@ export const metadata = {
 export type Category = (typeof categories)[number]
 export type Issue = (typeof issues)[number]
 export type SparkEntry = (typeof entries)[number]
+export type WorkItem = (typeof works)[number]
+export type TimelineItem = (typeof timeline)[number]

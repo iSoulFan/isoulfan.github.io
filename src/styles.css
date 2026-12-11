@@ -372,6 +372,22 @@ button {
   color: var(--ink-muted);
 }
 
+.quick-jumps {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.quick-jumps a {
+  transition: color 160ms ease;
+}
+
+.quick-jumps a:hover {
+  color: var(--accent);
+}
+
 .issue-tabs {
   display: inline-flex;
   gap: 6px;
@@ -630,150 +646,183 @@ button {
   color: var(--ink-soft);
 }
 
-/* Spotlight Dark Sunset Card */
-.spotlight-box {
+/* Works Showcase Grid */
+.works-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.work-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper-card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: clamp(18px, 2.5vw, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 180ms ease;
+}
+
+.work-card:hover {
+  border-color: var(--rule-strong);
+}
+
+.work-card--featured {
+  grid-column: 1 / -1;
+  padding-left: clamp(24px, 3vw, 30px);
+  background: linear-gradient(135deg, #FCFBF7 0%, #FAF4E8 100%);
+  border-color: var(--rule-strong);
+}
+
+.work-card--featured::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent);
+}
+
+.work-code {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.work-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.work-name {
+  font-size: clamp(1.12rem, 1.8vw, 1.38rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.work-models {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.work-summary {
+  font-size: 14.5px;
+  line-height: 1.76;
+  color: var(--ink-soft);
+  flex: 1;
+}
+
+.work-highlight {
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  letter-spacing: 0.03em;
+}
+
+/* Dark Ink 15-Year Track Record Ledger */
+.ledger-box {
   position: relative;
   overflow: hidden;
   background: var(--dark-bg);
   color: #F4F0E8;
   border-radius: 12px;
-  padding: clamp(24px, 3.6vw, 36px);
+  padding: clamp(22px, 3.5vw, 34px);
 }
 
-.spotlight-glow {
+.ledger-glow {
   position: absolute;
-  right: -60px;
-  top: -120px;
-  width: 480px;
-  height: 400px;
+  right: -80px;
+  top: -140px;
+  width: 460px;
+  height: 360px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(236 146 78 / 28%) 0%, rgb(207 83 36 / 11%) 46%, rgb(23 25 29 / 0%) 74%);
+  background: radial-gradient(circle, rgb(207 83 36 / 18%) 0%, rgb(232 185 121 / 6%) 46%, rgb(23 25 29 / 0%) 74%);
   pointer-events: none;
 }
 
-.spotlight-inner {
+.ledger-inner {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
 }
 
-.sp-top {
+.ledger-top {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--dark-rule);
 }
 
-.sp-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.sp-num {
-  font-family: var(--sans);
-  font-variant-numeric: tabular-nums;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--warm-gold);
-  line-height: 1;
-}
-
-.sp-pill {
+.ledger-kicker {
   font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--warm-gold);
+}
+
+.ledger-role {
+  font-size: 13px;
+  color: #9E9B94;
+}
+
+.ledger-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ledger-item {
+  display: grid;
+  grid-template-columns: minmax(0, 175px) minmax(0, 1fr);
+  gap: 10px 28px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--dark-rule);
+  align-items: baseline;
+}
+
+.ledger-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.ledger-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ledger-years {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--warm-gold);
+}
+
+.ledger-place {
+  font-size: 12.5px;
+  color: #8F8C85;
+}
+
+.ledger-title {
+  font-size: clamp(1rem, 1.45vw, 1.15rem);
   font-weight: 600;
-  color: var(--warm-gold);
-  background: rgb(232 185 121 / 14%);
-  border: 1px solid rgb(232 185 121 / 28%);
-  padding: 2px 9px;
-  border-radius: 4px;
-}
-
-.sp-date {
-  font-size: 12px;
-  color: #9A9891;
-}
-
-.quote-copy-btn--dark {
-  color: #B4B0A8;
-  border-color: var(--dark-rule);
-}
-
-.quote-copy-btn--dark:hover {
-  color: var(--warm-gold);
-  border-color: rgb(232 185 121 / 40%);
-}
-
-.sp-headline {
-  font-size: clamp(1.3rem, 2.5vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.36;
-  letter-spacing: -0.02em;
+  line-height: 1.4;
   color: #FAF7F0;
 }
 
-.sp-quote {
-  max-width: 42em;
-  font-size: 15.5px;
-  line-height: 1.8;
-  color: #D7D3C9;
-}
-
-.sp-note {
+.ledger-detail {
+  margin-top: 6px;
   font-size: 14px;
-  line-height: 1.65;
-  color: var(--warm-gold);
-  opacity: 0.92;
-}
-
-.sp-divider {
-  height: 1px;
-  background: var(--dark-rule);
-  margin: 6px 0 4px;
-}
-
-.bookmark-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.bookmark-card {
-  background: var(--dark-card);
-  border: 1px solid var(--dark-rule);
-  border-radius: 8px;
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.bm-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.bm-label {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--warm-gold);
-}
-
-.bm-meta {
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: #8C8A84;
-}
-
-.bm-text {
-  font-size: 13.8px;
-  line-height: 1.7;
-  color: #CFCBC2;
+  line-height: 1.72;
+  color: #C7C3BA;
 }
 
 /* Footer / About */
@@ -937,9 +986,20 @@ button {
 /* Responsive */
 @media (max-width: 860px) {
   .pair-grid,
-  .bookmark-grid,
+  .works-grid,
   .footer-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ledger-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ledger-left {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 12px;
   }
 
   .hero-emblem {

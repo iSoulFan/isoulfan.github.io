@@ -233,9 +233,11 @@ export function App() {
             <div className="kicker-bar">
               <div className="kicker-left">
                 <span className="kicker-dot" aria-hidden="true" />
-                <span className="kicker-en mono">{site.brand}</span>
+                <span className="kicker-en mono">{site.name}</span>
                 <span className="kicker-sep" aria-hidden="true">·</span>
-                <span>持续生长的个人灵感刊</span>
+                <span>{site.chineseName}</span>
+                <span className="kicker-sep" aria-hidden="true">·</span>
+                <span>{site.cities}</span>
               </div>
               <span className="kicker-period mono">
                 {latestIssue.label} · {latestIssue.period}
@@ -245,11 +247,10 @@ export function App() {
             <div className="hero-row">
               <div className="hero-left">
                 <div className="hero-title-line">
-                  <h1 id="cover-title" className="hero-title">
-                    {site.headline.split('\n').map((line) => (
-                      <span key={line}>{line}</span>
-                    ))}
+                  <h1 id="cover-title" className="hero-title hero-wordmark">
+                    {site.headline}
                   </h1>
+                  <span className="hero-issue mono">{latestIssue.label}</span>
                 </div>
                 <p className="hero-sub">{site.intro}</p>
               </div>
@@ -306,7 +307,7 @@ export function App() {
                 </div>
               ) : (
                 <p className="issue-status mono">
-                  ISSUE {latestIssue.no} · 持续上新中
+                  {latestIssue.period}
                 </p>
               )}
             </div>
@@ -387,7 +388,7 @@ export function App() {
           </div>
 
           <div className="colophon mono">
-            <span>{site.brand} · 创刊于 {site.startedAt} · 持续更新</span>
+            <span>© {site.startedAt} {site.brand}</span>
             <span>{site.domain}</span>
             <a href="#top">回到顶部 ↑</a>
           </div>

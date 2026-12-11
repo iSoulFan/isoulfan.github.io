@@ -1,20 +1,20 @@
 {
   "site": {
     "brand": "DOPE iSOUL",
-    "brandSub": "iSoul Swag · 长期灵感刊",
+    "brandSub": "iSoul Fan · 范林佳",
     "name": "iSoul Fan",
     "chineseName": "范林佳",
     "domain": "isoulfan.com",
     "url": "https://isoulfan.github.io/",
     "email": "fanlinjia@outlook.com",
     "github": "https://github.com/iSoulFan",
-    "headline": "不写死板简历，\n只留还没散掉的好念头",
-    "intro": "范林佳（iSoul Fan）的长期思考现场。白天做消费电子硬件、和 AI 掰手腕，顺手把日常里冒出来的反直觉判断、产品洁癖和深圳晚霞慢慢攒在这里，长期更新。",
-    "aboutTitle": "关于这里",
-    "aboutText": "四川美院雕塑系出身，在消费电子硬件现场泡了十五年，如今常驻深圳与成都，在 AI 硬件里继续做减法。这里不放履历表，只长期收藏还在生长的念头。",
-    "contactLead": "如果你也在认真打磨一件经得起上手掂量的东西，或者对某条想法有不同看法，欢迎直接写信。",
+    "headline": "DOPE iSOUL",
+    "intro": "硬件、AI、直觉与晚霞。范林佳的思维切片。",
+    "aboutTitle": "范林佳 · iSoul Fan",
+    "aboutText": "雕塑系出身，消费电子硬件一线十五年，常驻深圳与成都，在 AI 硬件里继续做减法。",
+    "contactLead": "同在打磨一件经得起上手掂量的东西，或对哪条想法有不同看法，欢迎写信。",
     "cities": "深圳 · 成都",
-    "startedAt": "2026.12"
+    "startedAt": "2026"
   },
   "categories": [
     {
@@ -22,21 +22,21 @@
       "code": "01",
       "title": "AI 时代的新活法",
       "shortTitle": "AI 时代",
-      "subtitle": "从造替身到长外骨骼，顺口聊出的硬核判断"
+      "subtitle": "从造替身到长外骨骼"
     },
     {
       "id": "product",
       "code": "02",
       "title": "产品与交互的反直觉灵光",
       "shortTitle": "产品直觉",
-      "subtitle": "克制、顺手、让人一分钟就想晒出去"
+      "subtitle": "克制、顺手、有记忆点"
     },
     {
       "id": "life",
       "code": "03",
       "title": "藏在日常里的温柔与微光",
       "shortTitle": "生活微光",
-      "subtitle": "把忙里偷闲的好情绪也存下来"
+      "subtitle": "深圳、成都与老器物"
     }
   ],
   "issues": [
